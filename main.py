@@ -1,6 +1,8 @@
 import streamlit as st
+from pathlib import Path
 
 from app_model.db import connect_database
+from app_model.records import load_csv
 from app_model.schema import create_user_table
 from app_model.session import init_session, log_in, log_out
 from app_model.users import get_user, login_user, register_user
@@ -10,6 +12,16 @@ init_session()
 
 conn = connect_database()
 create_user_table(conn)
+
+# A deployed copy starts without DATA/app.db because that file is ignored by Git.
+# Create the records table from the committed CSV the first time the app runs.
+records_table_exists = conn.execute(
+    "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'records'"
+).fetchone()
+if not records_table_exists:
+    csv_path = Path(__file__).parent / "DATA" / "raw.csv"
+    if csv_path.exists():
+        load_csv(conn, csv_path)
 
 st.title("CST1510 Data App")
 
