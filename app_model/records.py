@@ -7,6 +7,19 @@ import pandas as pd
 TABLE = "records"
 
 
+class RecordStore:
+    """Work with the records table through one database connection."""
+
+    def __init__(self, conn):
+        self.conn = conn
+
+    def count(self):
+        """Return the number of records."""
+        cur = self.conn.cursor()
+        cur.execute(f"SELECT COUNT(*) FROM {TABLE}")
+        return cur.fetchone()[0]
+
+
 def load_csv(conn, csv_path):
     """Load the CSV into the records table and return the number of rows."""
     df = pd.read_csv(csv_path)
@@ -24,13 +37,6 @@ def get_columns(conn):
 def get_all_records(conn):
     """Return every record, with its row ID."""
     return pd.read_sql(f"SELECT rowid AS row_id, * FROM {TABLE}", conn)
-
-
-def count_records(conn):
-    """Return the number of records."""
-    cur = conn.cursor()
-    cur.execute(f"SELECT COUNT(*) FROM {TABLE}")
-    return cur.fetchone()[0]
 
 
 def _check_column(conn, column):

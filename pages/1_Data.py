@@ -2,7 +2,7 @@ import streamlit as st
 
 from app_model.db import connect_database
 from app_model.records import (
-    count_records,
+    RecordStore,
     get_all_records,
     get_columns,
     search_records,
@@ -14,7 +14,7 @@ require_login()
 
 st.title("Data")
 conn = connect_database()
-
+store = RecordStore(conn)
 try:
     df = get_all_records(conn)
 except Exception:
@@ -37,6 +37,6 @@ sort_column = st.selectbox("Sort by", df.columns)
 largest_first = st.checkbox("Largest first", value=True)
 df = df.sort_values(sort_column, ascending=not largest_first)
 
-st.caption(f"Showing {len(df)} of {count_records(conn)} rows")
+st.caption(f"Showing {len(df)} of {store.count()} rows")
 st.dataframe(df, hide_index=True)
 conn.close()
