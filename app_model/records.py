@@ -19,6 +19,10 @@ class RecordStore:
         cur.execute(f"SELECT COUNT(*) FROM {TABLE}")
         return cur.fetchone()[0]
 
+    def get_all(self):
+        """Return every record, with its row ID."""
+        return pd.read_sql(f"SELECT rowid AS row_id, * FROM {TABLE}", self.conn)
+
 
 def load_csv(conn, csv_path):
     """Load the CSV into the records table and return the number of rows."""
@@ -32,11 +36,6 @@ def get_columns(conn):
     cur = conn.cursor()
     cur.execute(f"SELECT * FROM {TABLE} LIMIT 0")
     return [column[0] for column in cur.description]
-
-
-def get_all_records(conn):
-    """Return every record, with its row ID."""
-    return pd.read_sql(f"SELECT rowid AS row_id, * FROM {TABLE}", conn)
 
 
 def _check_column(conn, column):

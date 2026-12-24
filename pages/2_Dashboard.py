@@ -1,7 +1,7 @@
 import streamlit as st
 
 from app_model.db import connect_database
-from app_model.records import get_all_records
+from app_model.records import RecordStore
 from app_model.session import require_login
 
 st.set_page_config(page_title="Dashboard", layout="wide")
@@ -9,7 +9,7 @@ require_login()
 
 st.title("Dashboard")
 conn = connect_database()
-df = get_all_records(conn)
+df = RecordStore(conn).get_all()
 conn.close()
 
 if df.empty:

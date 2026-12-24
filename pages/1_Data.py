@@ -3,7 +3,6 @@ import streamlit as st
 from app_model.db import connect_database
 from app_model.records import (
     RecordStore,
-    get_all_records,
     get_columns,
     search_records,
 )
@@ -15,8 +14,9 @@ require_login()
 st.title("Data")
 conn = connect_database()
 store = RecordStore(conn)
+
 try:
-    df = get_all_records(conn)
+    df = store.get_all()
 except Exception:
     st.info("The database has no data yet. Run `python load_data.py` in Terminal first.")
     st.stop()

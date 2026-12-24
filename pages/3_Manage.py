@@ -3,9 +3,9 @@ import streamlit as st
 
 from app_model.db import connect_database
 from app_model.records import (
+    RecordStore,
     add_record,
     delete_record,
-    get_all_records,
     get_columns,
     update_record,
 )
@@ -16,7 +16,7 @@ require_login()
 
 st.title("Manage the data")
 conn = connect_database()
-df = get_all_records(conn)
+df = RecordStore(conn).get_all()
 
 if df.empty:
     st.info("The database is empty. Run `python load_data.py` first.")
